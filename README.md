@@ -1,8 +1,10 @@
 # Mute the Sky
 
-[Play in your browser](https://0xbonson.github.io/mute-the-sky/)
+[Play in your browser](https://0xbonson.github.io/mute-the-sky/) · [Watch the 81-second demo](https://0xbonson.github.io/mute-the-sky/demo.html)
 
 I sit down to finish an assignment, glance at one notification, and lose my train of thought. In Mute the Sky, my paper has to reach campus while a flock of pings learns where I fly.
+
+The demo is a screen recording of the published game, narrated using a local Qwen3-TTS clone of my own voice.
 
 ## Flying
 
