@@ -1,6 +1,6 @@
 # Mute the Sky
 
-[Play in your browser](https://0xbonson.github.io/mute-the-sky/) · [Watch the 81-second demo](https://0xbonson.github.io/mute-the-sky/demo.html)
+[Play at flyonmute.live](https://flyonmute.live/) · [Watch the 81-second demo](https://flyonmute.live/demo.html)
 
 One message can make me reread an entire paragraph. In Mute the Sky, my assignment is a paper plane and the notifications learn where to intercept it.
 
