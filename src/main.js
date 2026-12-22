@@ -65,7 +65,9 @@ function show(title, report, action, state) {
   el('report').hidden = !report
   el('rules').hidden = state !== 'help'
   el('again').textContent = action
-  el('again').focus({preventScroll:true})
+  // A late Space press at the finish line must not activate Retry.
+  const focusTarget = state === 'result' ? el('heading') : el('again')
+  focusTarget.focus({preventScroll:true})
 }
 function pause() {
   if (phase === 'flying') show('Flight paused','Your paper is safe here.','Resume flight','pause')

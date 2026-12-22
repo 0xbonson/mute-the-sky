@@ -67,6 +67,7 @@ footer a{font-weight:600}
 #panel{z-index:5;display:flex;align-items:center;justify-content:center;background:linear-gradient(110deg,#071934e8,#0d315985);backdrop-filter:blur(8px);overflow-y:auto;touch-action:pan-y}
 .paper{display:flex;align-items:center;flex-direction:column;max-width:500px;padding:24px;text-align:center;margin:auto}
 .paper h2{font-size:clamp(44px,5.5vw,80px);line-height:1}
+.paper h2:focus{outline:none}
 #report{font-size:18px;line-height:1.65;white-space:pre-line;margin-top:16px}
 .paper .mainAction{margin:28px auto 18px}
 #rules p{display:flex;gap:18px;margin-top:20px;align-items:center;text-align:left;font-size:17px}
