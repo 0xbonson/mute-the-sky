@@ -3,6 +3,11 @@ export const radius = 1.47
 export const legCount = 15
 export const channels = ['Group chat', 'New video', 'Comments', 'Sale alert', 'New post']
 const clamp = (v, low, high) => Math.min(high, Math.max(low, v))
+const pingCost = .21
+
+export function dailySeed(now = Date.now()) {
+  return Math.floor(now / 86400000)
+}
 
 // Predict left/right with a variable-order Markov model. Short histories
 // back off to simpler patterns until a longer sequence has evidence.
@@ -33,10 +38,10 @@ export class Flock {
   }
 }
 
-export function flight(mode, seed = Date.now()) {
+export function flight(mode, seed = mode === 'delivery' ? dailySeed() : Date.now()) {
   const state = {
     mode, x:0, vx:0, time:0, distance:0, integrity:3, charge:1, muted:false,
-    cleared:0, passed:0, blocked:0, dodged:0, streak:0, record:0, status:'flying',
+    cleared:0, passed:0, blocked:0, dodged:0, caught:{left:0,right:0}, streak:0, record:0, status:'flying',
     flock:new Flock(), rings:[], effects:[], seed:seed >>> 0
   }
   for (let i = 0; i < 4; i++) addPair(state)
@@ -94,6 +99,7 @@ export function step(s, input, dt) {
   // A miss is not reliable evidence of which gate the pilot would choose.
   if (!missed) s.flock.observe(side)
   if (missed || (intercepted && !s.muted)) {
+    if (!missed) s.caught[side < 0 ? 'left' : 'right']++
     s.integrity--
     s.streak = 0
     s.effects.push(missed ? 'miss' : 'hit')
@@ -101,9 +107,14 @@ export function step(s, input, dt) {
     s.cleared++
     s.streak++
     s.record = Math.max(s.record, s.streak)
-    if (intercepted) s.blocked++
-    if (!intercepted && pair.target) s.dodged++
-    if (!s.muted) s.charge = Math.min(1, s.charge + .21)
+    if (intercepted) {
+      s.blocked++
+      // A last-instant tap still spends charge when it absorbs a ping.
+      s.charge = Math.max(0, s.charge - pingCost)
+    } else {
+      if (pair.target) s.dodged++
+      if (!s.muted) s.charge = Math.min(1, s.charge + pingCost)
+    }
     s.effects.push(intercepted ? 'shield' : 'pass')
   }
   s.passed++

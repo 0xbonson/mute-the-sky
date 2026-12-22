@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { Flock, flight, step, legCount } from '../src/flight.js'
+import { Flock, flight, step, legCount, dailySeed } from '../src/flight.js'
 
 function flyPair(s, axis, mute = false) {
   const before = s.passed
@@ -38,10 +38,13 @@ test('timed mute protects a predicted gate and clean flight refills charge', () 
   flyPair(run,-1,true)
   assert.equal(run.blocked,1)
   assert.equal(run.integrity,3)
-  assert.ok(run.charge < 1)
+  const remaining = run.charge
+  assert.ok(remaining > 0 && remaining < .79)
   flyPair(run,1)
-  assert.equal(run.charge,1)
+  assert.equal(run.charge,remaining+.21)
   assert.equal(run.dodged,1)
+  flyPair(run,-run.flock.predict().side)
+  assert.equal(run.charge,1)
 })
 
 test('three misses end a flight, frozen until retry', () => {
@@ -59,6 +62,41 @@ test('holding mute cannot bypass all incoming attacks', () => {
   for (let i=0;i<1500;i++) step(run,{axis:1,mute:true},1/90)
   assert.equal(run.status,'lost')
   assert.equal(run.charge,0)
+})
+
+test('tapping mute at every crossing cannot win on one side', () => {
+  const s = flight('delivery',172)
+  const dt = 1/90
+  while (s.status === 'flying' && s.time < 50) {
+    step(s, {axis:1, mute:s.rings[0].at - s.distance < .25},dt)
+    assert.ok(s.charge >= 0)
+  }
+  assert.equal(s.status,'lost')
+  assert.ok(s.blocked > 0)
+  assert.equal(s.caught.right,3)
+  assert.equal(s.caught.left,0)
+})
+
+test('delivery repeats across time zones until midnight UTC, with fresh learning', () => {
+  const first = flight('delivery',dailySeed(Date.parse('2026-12-22T00:00:00Z')))
+  const retry = flight('delivery',dailySeed(Date.parse('2026-12-23T06:59:59+07:00')))
+  const next = flight('delivery',dailySeed(Date.parse('2026-12-23T00:00:00Z')))
+  assert.deepEqual(first.rings,retry.rings)
+  assert.notDeepEqual(first.rings,next.rings)
+  flyPair(first,1)
+  assert.equal(retry.flock.history,'')
+})
+
+test('the demo can still dodge eleven flocks and mute the other three', () => {
+  const s = flight('delivery',172)
+  const muted = [1,8,14]
+  while (s.status === 'flying' && s.time < 50) {
+    const target=s.rings[0].target
+    const mute=target!==0 && muted.includes(s.passed)
+    step(s,{axis:!s.passed ? -1 : mute ? target : -target,mute},1/90)
+  }
+  assert.equal(s.status,'won')
+  assert.deepEqual([s.cleared,s.dodged,s.blocked],[15,11,3])
 })
 
 test('successful flight finishes at campus while endless play keeps going', () => {

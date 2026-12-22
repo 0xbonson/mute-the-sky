@@ -82,7 +82,12 @@ function finish() {
   sound(run.status)
   const win = run.status === 'won'
   const line = run.mode === 'endless' ? run.cleared+' rings cleared' : run.cleared+' of '+legCount+' rings cleared'
-  show(win ? 'Handed in!' : 'Paper torn', line+'  ·  '+run.record+' best streak\n'+run.dodged+' pings dodged  ·  '+run.blocked+' muted',
+  const side = run.caught.left > run.caught.right ? 'left' : 'right'
+  const hits = run.caught[side]
+  const tip = !win && hits >= 2
+    ? '\n\nCaught '+(hits === 2 ? 'twice' : 'three times')+' on the '+side+'.\nSwitch sides when it turns red.'
+    : ''
+  show(win ? 'Handed in!' : 'Paper torn', line+'  ·  '+run.record+' best streak\n'+run.dodged+' pings dodged  ·  '+run.blocked+' muted'+tip,
     win ? 'Fly again' : 'Retry flight', 'result')
 }
 el('start').onclick = () => start('delivery')
