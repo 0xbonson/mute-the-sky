@@ -1,7 +1,7 @@
 export const span = 5.2
 export const radius = 1.47
 export const legCount = 15
-export const channels = ['Group chat', 'New video', 'Comments', 'Sale alert', 'New post']
+export const channels = ['Group chat · 99+', 'One last video', 'Reply all. Again.', 'Flash sale · 1% off', 'Cat video #847']
 const clamp = (v, low, high) => Math.min(high, Math.max(low, v))
 const pingCost = .21
 

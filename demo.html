@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#081931">
   <title>Mute the Sky · Gameplay</title>
-  <link rel="icon" href="data:,">
+  <link rel="icon" href="art/plane.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
   <style>
     body{background:linear-gradient(#0616318c,#071830e8),url(art/campus.webp) center/cover fixed;overflow:auto;min-height:100dvh;height:auto;display:grid;place-items:center}
@@ -15,7 +15,8 @@
     header a{color:#102750;background:#ffdc87;border-radius:40px;padding:.6em 1.2em}
     header a:hover{color:#102750;background:#fff0c4}
     video{display:block;width:100%;aspect-ratio:8/5;margin:1.2em 0 1em;box-shadow:0 8px 40px #0005;background:#081931}
-    .download{width:fit-content;margin-left:auto;font-size:14px;color:var(--gold)}
+    .credits{display:flex;align-items:baseline;justify-content:space-between;gap:.6em 1em;flex-wrap:wrap;font-size:15px}
+    .credits a{color:var(--gold)}
   </style>
 </head>
 <body>
@@ -27,7 +28,10 @@
     <video controls playsinline preload="metadata" aria-label="Mute the Sky gameplay with English subtitles">
       <source src="https://github.com/0xbonson/mute-the-sky/releases/download/larpathon/Mute-the-Sky-demo.mp4" type="video/mp4">
     </video>
-    <a class="download" href="https://github.com/0xbonson/mute-the-sky/releases/download/larpathon/Mute-the-Sky-demo.mp4">Download MP4</a>
+    <div class="credits">
+      <span>Recorded gameplay with scripted controls. I cloned my voice locally with Qwen3-TTS.</span>
+      <a href="https://github.com/0xbonson/mute-the-sky/releases/download/larpathon/Mute-the-Sky-demo.mp4">Download MP4</a>
+    </div>
   </main>
 </body>
 </html>

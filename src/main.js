@@ -71,7 +71,7 @@ function show(title, report, action, state) {
   focusTarget.focus({preventScroll:true})
 }
 function pause() {
-  if (phase === 'flying') show('Flight paused','Your paper is safe here.','Resume flight','pause')
+  if (phase === 'flying') show('Flight paused','The group chat can wait.','Resume flight','pause')
   else if (phase === 'pause') changePhase('flying')
 }
 function finish() {
@@ -171,7 +171,7 @@ function updateHud(label) {
   alert.hidden = !label
   if (label) {
     alert.classList.toggle('safe',run.muted)
-    alert.textContent = run.muted ? 'Muted' : current.channel+'  ·  !'
+    alert.textContent = run.muted ? 'Muted' : current.channel
     alert.style.left = label.x+'px'
     alert.style.top = label.y+'px'
   }

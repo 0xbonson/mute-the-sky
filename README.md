@@ -1,33 +1,38 @@
 # Mute the Sky
 
-[Play at flyonmute.live](https://flyonmute.live/) · [Watch the 81-second demo](https://flyonmute.live/demo.html)
+I put my homework on airplane mode. My group chat followed.
 
-One message can make me reread an entire paragraph. In Mute the Sky, my assignment is a paper plane and the notifications learn where to intercept it.
+[Play at flyonmute.live](https://flyonmute.live/) · [Watch the 81-second demo](https://www.youtube.com/watch?v=jqUntKmPmMA) · [Read the LARPATHON entry](https://devpost.com/software/mute-the-sky)
 
-**Why flyonmute.live?** When I'm on a call, I can mute myself and stay in the room. Here I mute the notifications and stay in flight. The clock, the plane and the flock all keep moving.
+[![A paper plane heads straight for Cat video #847 in the red ring. The gold ring on the left is open.](art/flight.jpg)](https://flyonmute.live/)
 
-## Fly and score
+One ping and I'm reading the same paragraph for the third time. Here, the assignment is a paper plane. Get it to campus before the notifications tear it up.
 
-Hold **A / D** or an **arrow key**, or drag toward a gold ring. A red ring means the flock is waiting. Switch sides or hold **Space** or the on-screen mute button through the crossing. **Esc** pauses and **R** retries.
+## Try the same flight twice
 
-- **Today's flight** takes 15 crossings from First Light to Midnight Campus. Everyone gets the same layout until midnight UTC. Retry the route and change your turns to change where the flock waits. Reach campus with at least one of your three lives.
-- **Endless** counts successful crossings as you fly faster and warning times shrink.
-- Each safe crossing adds one to your streak. A miss or an unmuted hit costs a life and resets the streak. The best streak stays on the device.
-- Holding mute uses 37% of a full meter per second. Each intercepted ping spends another 21 percentage points or the remaining charge, whichever is smaller. A clean unmuted crossing restores 21 points. Even perfectly timed taps eventually run out if you never dodge.
+1. Pick **Fly today's route** and hold **D**. Watch the right ring turn red at the second crossing.
+2. Press **R** and hold **A**. Same route. Now the flock is waiting on the left.
+3. Switch sides or hold **Space** through the red ring. That's the trick behind **flyonmute.live**. The pings go quiet and the flight stays live.
 
-## The AI opponent
+Steer with **A / D**, **← / →** or a drag. On touchscreens, hold **Mute** with a second finger. **Esc** pauses.
 
-Try holding right on your first flight. Restart and hold left. Watch which ring turns red on the second crossing.
+## Get to campus
 
-A variable-order Markov model estimates the next turn from the last zero to three choices. Each longer context borrows 1.6 observations of weight from the shorter one, so the flock can learn alternating routes as well as favorite sides. It commits before the crossing. The prediction determines both the visible swarm and which ring can hurt you. Collisions count as choices, missed rings supply no label, and each flight starts fresh.
+- **Today's route** takes 15 crossings through First Light, Violet Pass and Midnight Campus. The route changes at midnight UTC. **Endless** counts clears as you speed up and get less warning.
+- Each safe crossing adds one to your streak. Miss both rings or hit the flock unmuted and you lose a life and your streak. Three losses end the flight. Your best streak stays on this device.
+- Holding mute drains 37% of a full meter per second. Blocking a ping costs up to 21 more percentage points. Fly through gold with mute off to earn 21 back.
 
-## How routes are checked
+## How the flock learns
 
-A seeded generator places a pair of rings at each crossing. After the first pair the flock can block one side. The challenge is deciding when to dodge and when to spend mute.
+The [opponent](src/flight.js) has one question to answer before each ambush. Which ring will you pick? A variable-order Markov model counts left and right choices following sequences of up to three turns. Each longer sequence borrows 1.6 observations of weight from the shorter one. Even alternating left and right gives you away.
 
-The tests simulate 1,000 delivery routes, seeds 0–999. A pilot waits 300 ms after each visible warning, steers away from the flock and never uses mute. All 1,000 finished with 15 clears. Other tests cover pattern learning, UTC rollover, mute depletion and recovery, losses and both modes. The simulation checks route feasibility at 90 steps per second. Device input delays and player reaction times vary.
+The flock commits before you arrive. Its prediction controls both the visible swarm and the collision check. Hits count as choices. Misses teach it nothing. It starts fresh each flight and runs in the browser without an LLM, API key or server. The messages are fictional.
 
-The recording shows the original build. After recording, I added the daily route, feedback on repeated hits and the charge cost per block. The same flight in the demo still works. Start left, mute at crossings 2, 9 and 15, and dodge the remaining eleven attacks.
+## Can you always dodge?
+
+The [tests](tests/flight.test.mjs) fly 1,000 seeded routes at 90 simulation steps per second. A simulated pilot waits 300 ms after each warning and then steers away. It cleared all 15 gates on every route without mute. Real device and reaction times vary.
+
+Another test pilot held right and tapped mute at every gate. It finished perfectly. That's why each block now costs charge. Since the recording, I also added the daily route, new messages and feedback on repeated hits. The demo strategy still works. Start left, block at gates 2, 9 and 15, and dodge the other eleven attacks.
 
 ## Run locally
 
@@ -35,6 +40,6 @@ Serve this directory with `python3 -m http.server 4186 --bind 127.0.0.1` and ope
 
 ## Tools and limits
 
-The game requires WebGL 2. It uses Three.js, Canvas and Web Audio. The in-browser model runs for free without keys or network inference. All notifications are fictional. No personal messages are read.
+The game requires WebGL 2. Three.js draws the glider, ribbons, islands, windmills and flock. Canvas draws the wind and particles. Web Audio synthesizes the sounds.
 
-I used Codex for development, OpenAI ImageGen for the three painted skies and Qwen3-TTS 0.6B Base locally for the demo voice, cloned from my own recording. The glider, streamers, windmills, islands and flock use procedural geometry. Three.js, Fraunces and DM Sans licenses are in `vendor/`.
+I used Codex for development and OpenAI ImageGen for the three painted skies. I recorded the game with scripted keyboard inputs and used a local Qwen3-TTS 0.6B Base clone of my own voice for the narration. [Third-party licenses](vendor/) cover Three.js, Fraunces and DM Sans.
