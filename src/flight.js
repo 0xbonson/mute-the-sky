@@ -90,7 +90,7 @@ export function step(s, input, dt) {
     const prediction = s.flock.predict()
     pair.target = prediction.side
     pair.confidence = prediction.confidence
-    s.effects.push('ping')
+    if (!s.muted) s.effects.push('ping')
   }
   if (s.distance < pair.at) return
   const side = s.x < (pair.left + pair.right) / 2 ? -1 : 1

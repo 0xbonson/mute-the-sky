@@ -64,6 +64,20 @@ test('holding mute cannot bypass all incoming attacks', () => {
   assert.equal(run.charge,0)
 })
 
+test('muting before an ambush silences the ping without hiding the prediction', () => {
+  const run = flight('delivery',77)
+  flyPair(run,1)
+  const fly = mute => step(run, {axis:1,mute}, 1/90)
+  for (let i=0;i<90;i++) fly(false)
+  assert.equal(run.rings[0].target,0)
+  for (let i=0;i<90;i++) fly(true)
+  assert.equal(run.rings[0].target,1)
+  assert.equal(run.muted,true)
+  assert.ok(!run.effects.includes('ping'))
+  for (let i=0;i<230;i++) fly(false)
+  assert.equal(run.effects.filter(effect=>effect==='ping').length,1)
+})
+
 test('tapping mute at every crossing cannot win on one side', () => {
   const s = flight('delivery',172)
   const dt = 1/90
