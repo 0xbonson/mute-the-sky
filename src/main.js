@@ -13,14 +13,7 @@ const alert = el('alert')
 const touch = matchMedia('(pointer:coarse)').matches
 const input = {axis:0, pointer:null, mute:false}
 const held = new Set()
-let sky
-try {
-  sky = createSky()
-} catch (error) {
-  el('loadError').textContent = 'This flight needs WebGL 2. Enable hardware acceleration in your browser and reload.'
-  el('loadError').hidden = false
-  throw error
-}
+const sky = createSky()
 
 let run, phase = 'menu', steering, muteFinger
 let enabled = false, messageUntil = 0, time = 0
@@ -81,13 +74,16 @@ function finish() {
   }
   sound(run.status)
   const win = run.status === 'won'
-  const line = run.mode === 'endless' ? run.cleared+' rings cleared' : run.cleared+' of '+legCount+' rings cleared'
+  const line = run.mode === 'endless'
+    ? run.cleared+(run.cleared === 1 ? ' ring cleared' : ' rings cleared')
+    : run.cleared+' of '+legCount+' rings cleared'
+  const dodges = run.dodged+(run.dodged === 1 ? ' ping dodged' : ' pings dodged')
   const side = run.caught.left > run.caught.right ? 'left' : 'right'
   const hits = run.caught[side]
   const tip = !win && hits >= 2
     ? '\n\nCaught '+(hits === 2 ? 'twice' : 'three times')+' on the '+side+'.\nSwitch sides when it turns red.'
     : ''
-  show(win ? 'Handed in!' : 'Paper torn', line+'  ·  '+run.record+' best streak\n'+run.dodged+' pings dodged  ·  '+run.blocked+' muted'+tip,
+  show(win ? 'Handed in!' : 'Paper torn', line+'  ·  Best streak '+run.record+'\n'+dodges+'  ·  '+run.blocked+' muted'+tip,
     win ? 'Fly again' : 'Retry flight', 'result')
 }
 el('start').onclick = () => start('delivery')
@@ -106,9 +102,17 @@ el('sound').onclick = () => {
 }
 el('screen').hidden = !document.fullscreenEnabled
 el('screen').onclick = async () => {
-  if (document.fullscreenElement) await document.exitFullscreen()
-  else await field.requestFullscreen()
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen()
+    else await field.requestFullscreen()
+  } catch {
+    // Some embedded browsers advertise fullscreen but deny the request.
+    if (!document.fullscreenElement) el('screen').hidden = true
+  }
 }
+document.addEventListener('fullscreenchange',() => {
+  el('screen').setAttribute('aria-label',document.fullscreenElement ? 'Exit full screen' : 'Full screen')
+})
 document.addEventListener('visibilitychange',() => {
   if (document.hidden && phase === 'flying') pause()
 })
@@ -211,5 +215,12 @@ function frame(now) {
   requestAnimationFrame(frame)
 }
 
-changePhase('menu')
-requestAnimationFrame(frame)
+if (sky) {
+  changePhase('menu')
+  requestAnimationFrame(frame)
+} else {
+  el('tools').hidden = true
+  menu.querySelector('.actions').hidden = true
+  menu.querySelector('p').hidden = true
+  el('loadError').hidden = false
+}

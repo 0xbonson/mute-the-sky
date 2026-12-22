@@ -73,7 +73,7 @@ footer a{font-weight:600}
 #rules p{display:flex;gap:18px;margin-top:20px;align-items:center;text-align:left;font-size:17px}
 #rules i{font-size:23px;color:var(--gold)}
 #back{padding:10px}
-#loadError,noscript{position:absolute;bottom:12%;width:100%;text-align:center;background:#102750;padding:12px}
+noscript{position:absolute;bottom:12%;width:100%;text-align:center;background:#102750;padding:12px}
 @media(max-aspect-ratio:1/1){
   #home{left:7.5%;top:43%}
   #home .ornament{margin-bottom:14px;width:92%}

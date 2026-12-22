@@ -11,10 +11,13 @@ const clamp = (n, low, high) => Math.max(low, Math.min(n, high))
 const distance = 12
 
 export function createSky() {
+  const context = field.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'high-performance'})
+    || field.getContext('webgl2')
+  if (!context) return null
   const scene = new T.Scene()
   const camera = new T.PerspectiveCamera(54,1,.1,155)
   scene.fog = new T.FogExp2(0xc9e3ff,.009)
-  const renderer = new T.WebGLRenderer({canvas:field,alpha:true,antialias:true,powerPreference:'high-performance'})
+  const renderer = new T.WebGLRenderer({canvas:field,context})
   const sun = new T.DirectionalLight(0xffecd2,2.2)
   sun.position.set(4,9,-5)
   scene.add(sun,new T.HemisphereLight(0xfff9f0,0x86a8e4,2.06))
@@ -139,7 +142,9 @@ export function createSky() {
     const x = s ? s.x : 0
     const bank = s && !reduced ? s.vx*.105 : 0
     sky.style.transform = 'translate('+(-x*.46+Math.sin(t*.16))+'%,'+Math.cos(t*.31)*.68+'%) rotate('+bank+'deg)'
-    zone = s ? Math.floor(s.passed/5) % 3 : 0
+    // Stay at the last crossing on the results screen, including Midnight Campus.
+    if (!s) zone = 0
+    else if (s.status === 'flying') zone = Math.floor(s.passed/5) % 3
     if (prevZone !== zone) {
       sky.dataset.zone = zone
       sun.color.setHex([0xffecd2,0xffaf99,0x88b6ff][zone])

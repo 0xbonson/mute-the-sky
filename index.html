@@ -35,6 +35,7 @@
         <h1>Mute<br><span>the <em>Sky</em></span></h1>
       </div>
       <p>Fly your paper to campus.<br>Your group chat has other plans.</p>
+      <p id="loadError" role="alert" hidden>This flight needs WebGL 2.<br>Enable graphics acceleration and reload,<br>or watch the demo below.</p>
       <div class="actions">
         <button class="mainAction" id="start"><i data-icon="plane"></i>Fly today’s route<i data-icon="chevron"></i></button>
         <button id="endless"><i data-icon="loop"></i>Endless flight</button>
@@ -75,7 +76,6 @@
         <button id="back">Main menu</button>
       </div>
     </section>
-    <div id="loadError" hidden>Please reload to finish loading the flight.</div>
     <noscript>Enable JavaScript to play Mute the Sky.</noscript>
   </main>
   <script type="module" src="src/main.js"></script>
