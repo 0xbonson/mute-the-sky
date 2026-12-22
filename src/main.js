@@ -56,6 +56,7 @@ function start(mode) {
   el('message').textContent = ''
   el('route').hidden = mode === 'endless'
   changePhase('flying')
+  updateHud(null)
   sound('start')
 }
 function show(title, report, action, state) {
