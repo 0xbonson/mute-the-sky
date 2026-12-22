@@ -70,3 +70,26 @@ test('successful flight finishes at campus while endless play keeps going', () =
     assert.equal(run.integrity,3)
   }
 })
+
+test('the safe gate is reachable after the warning on 1,000 generated delivery routes', () => {
+  const dt = 1 / 90
+  for (let seed = 0; seed < 1000; seed++) {
+    const run = flight('delivery', seed)
+    const input = {axis: seed % 2 ? -1 : 1, mute: false}
+    let warningAt = null
+    while (run.status === 'flying' && run.time < 50) {
+      const gate = run.rings[0]
+      if (gate.target) {
+        warningAt ??= run.time
+        // Allow 300 ms to react to the visible alert before changing lanes.
+        if (run.time - warningAt >= .3) input.axis = -gate.target
+      } else {
+        warningAt = null
+      }
+      step(run, input, dt)
+      run.effects.length = 0
+    }
+    assert.equal(run.status, 'won', 'seed ' + seed)
+    assert.equal(run.cleared, legCount, 'seed ' + seed)
+  }
+})

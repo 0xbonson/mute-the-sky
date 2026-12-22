@@ -2,26 +2,35 @@
 
 [Play in your browser](https://0xbonson.github.io/mute-the-sky/) · [Watch the 81-second demo](https://0xbonson.github.io/mute-the-sky/demo.html)
 
-I sit down to finish an assignment, glance at one notification, and lose my train of thought. In Mute the Sky, my paper has to reach campus while a flock of pings learns where I fly.
+One message can make me reread an entire paragraph. In Mute the Sky, my assignment is a paper plane and the notifications learn where to intercept it.
 
-The demo is a screen recording of the published game, narrated using a local Qwen3-TTS clone of my own voice.
+## Fly and score
 
-## Flying
+Hold **A / D** or an **arrow key**, or drag toward a gold ring. A red ring means the flock is waiting. Switch sides or hold **Space** or the on-screen mute button through the crossing. **Esc** pauses and **R** retries.
 
-Hold **A / D**, use the **arrow keys**, or drag the plane to either gold ring. Three collisions or missed gates tear the paper. When a ring turns red, change course or hold **Space** or the **mute button** while crossing. The mute meter drains in real time. Passing a safe gate with mute off restores it.
+- **Delivery** takes 15 crossings from First Light to Midnight Campus. Reach the end with at least one of your three lives. The counter shows progress through the route.
+- **Endless** counts successful crossings as you fly faster and warning times shrink.
+- Each safe crossing adds one to your streak. A miss or an unmuted hit costs a life and resets the streak. The best streak stays on the device.
+- Mute uses 37% of a full meter per second. An unmuted, safe crossing restores 21 percentage points, up to full.
 
-- **Start flight** takes you from First Light through Violet Pass to Midnight Campus in 15 crossings.
-- **Endless flight** gets faster and leaves less time to react. The best clean streak stays on the device.
-- **Esc** pauses and **R** starts another flight.
+## The AI opponent
 
-## How the flock learns
+Try holding right on your first flight. Restart and hold left. Watch which ring turns red on the second crossing.
 
-Each flight starts with no history. A variable-order Markov model observes which ring the player actually passes, including a collision. It estimates the probability of turning right using counts after the last zero, one, two and three turns. Each longer context starts with 1.6 observations of weight from the shorter estimate. This allows the model to learn patterns like left-right-left even when overall counts are tied.
+A variable-order Markov model estimates the next turn from the last zero to three choices. Each longer context borrows 1.6 observations of weight from the shorter one, so the flock can learn alternating routes as well as favorite sides. It commits before the crossing. The prediction determines both the visible swarm and which ring can hurt you. Collisions count as choices, missed rings supply no label, and each flight starts fresh.
 
-The flock commits to its predicted ring before the player crosses. The guess controls the collision zone, the swarm and the alert. A miss supplies no training label. Refreshing or restarting discards the model. Everything runs locally, with no account or remote inference.
+## How routes are checked
 
-## Run and test
+A seeded generator places a pair of rings at each crossing. After the first pair the flock can block one side. The challenge is deciding when to dodge and when to spend mute.
 
-Serve this directory with `python3 -m http.server 4186 --bind 127.0.0.1`, then open http://localhost:4186/ in a WebGL 2 browser. Run `node --test tests/flight.test.mjs` with Node.js 22 or newer.
+The tests simulate 1,000 delivery routes, seeds 0–999. A pilot waits 300 ms after each visible warning, steers away from the flock and never uses mute. All 1,000 finished with 15 clears. Other tests cover pattern learning, mute depletion and recovery, losses and both modes. The simulation checks route feasibility at 90 steps per second. Device input delays and player reaction times vary.
 
-Built during LARPATHON on December 22, 2026. JavaScript, Three.js, Web Audio and Canvas. The folded paper, streamers, mills, islands and flock use procedural geometry. Three background paintings were generated with OpenAI ImageGen for this game. Three.js, Fraunces and DM Sans are distributed with their licenses in `vendor/`.
+## Run locally
+
+Serve this directory with `python3 -m http.server 4186 --bind 127.0.0.1` and open [localhost](http://localhost:4186/). Run `node --test tests/flight.test.mjs` with Node.js 22 or newer.
+
+## Tools and limits
+
+The game requires WebGL 2. It uses Three.js, Canvas and Web Audio. The in-browser model runs for free without keys or network inference. All notifications are fictional. No personal messages are read.
+
+I used Codex for development, OpenAI ImageGen for the three painted skies and Qwen3-TTS 0.6B Base locally for the demo voice, cloned from my own recording. The glider, streamers, windmills, islands and flock use procedural geometry. Three.js, Fraunces and DM Sans licenses are in `vendor/`.
